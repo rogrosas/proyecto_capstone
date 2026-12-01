@@ -21,7 +21,8 @@ Por eso:
    `postgresql://neondb_owner:XXXX@ep-algo-123456.us-east-1.aws.neon.tech/neondb?sslmode=require`
 4. En el equipo, en `Desarrollo/EasyOfficeWIP/.env`, pegarla como `DATABASE_URL=...` **solo mientras se carga la base**
    (después se puede comentar para volver a trabajar con la base local).
-5. Cargar el esquema y los datos de muestra:
+5. Cargar el esquema y los datos de muestra (`Desarrollo/base de datos/scripts/easyoffice_DB.sql` y
+   `easyoffice_DB_datos_muestra.sql`):
 
    ```bash
    npm run db:cargar
@@ -45,10 +46,10 @@ Por eso:
    npm run db:migrar -- easyoffice_v2_comunas_permisos.sql   # una por una, en ese orden
    ```
 
-   También se pueden pegar en el **SQL Editor** de Neon (contenido del archivo → **Run**), desde
-   `Desarrollo/base de datos/scripts/`. La lista completa y qué agrega cada una está en el README ("Migraciones").
+   También se pueden pegar en el **SQL Editor** de Neon (contenido del archivo → **Run**). La lista completa y qué agrega cada una está en el README ("Migraciones").
    Las últimas son `easyoffice_v2_cartera.sql` (ejecutivo a cargo), `easyoffice_v2_tienda.sql` (CRM → Tienda) y
-   `easyoffice_v2_archivos.sql` (Word y PDF guardados en la base, ver "Contratos Word").
+   `easyoffice_v2_archivos.sql` (Word y PDF guardados en la base, ver "Contratos Word"). Están en
+   `Desarrollo/base de datos/scripts/historicos_ya_no_se_usan/`: una base nueva (paso 5) no necesita ninguna.
 
    **Ojo:** confirme que es la misma base que usa Render (Render → servicio → **Environment** → `DATABASE_URL`).
    El `.env` y Render pueden apuntar a bases o ramas distintas de Neon.
@@ -90,7 +91,7 @@ El sitio actual de f5soluciones.cl y el correo de cPanel no se tocan.
 ## Cosas a saber
 
 - **Contratos Word.** El disco del plan gratis de Render se borra en cada reinicio o despliegue, así que los
-  archivos se guardan en la base (tabla `archivos`, script `easyoffice_v2_archivos.sql`): las plantillas subidas
+  archivos se guardan en la base (tabla `archivos`, incluida en `easyoffice_DB.sql`): las plantillas subidas
   desde el CRM, los contratos generados, los firmados y los escaneos de correspondencia quedan en Neon y no se
   pierden. Las plantillas de git (`base de datos/Contratos/*.docx`) se copian a la tabla la primera vez que se
   abren. Los PDF que descarga el cliente también quedan en la tabla. `npm run regenerar-archivos` sigue en el

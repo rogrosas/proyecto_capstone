@@ -1,5 +1,5 @@
 /* =========================================================
-   Diccionario de datos · lo que agrega el esquema v2 (easyoffice_v2.sql)
+   Diccionario de datos · lo que agrega el esquema final (easyoffice_DB.sql)
    sobre descripciones.js + uso-app.js: tablas nuevas, columnas nuevas
    y su uso actual en la aplicación. Actualizar cuando cambie el esquema.
    ========================================================= */

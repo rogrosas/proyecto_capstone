@@ -16,10 +16,17 @@ Publicarlo en internet (Render + PostgreSQL en Neon): ver [DESPLIEGUE.md](DESPLI
 
 ## Base de datos (CRM)
 
-El CRM (`/crm`) lee y escribe en la base **EO_ER** de PostgreSQL (la de pgAdmin 4), creada con
-`Desarrollo/base de datos/scripts/easyoffice_v2.sql`. Datos de ejemplo: `easyoffice_v2_datos_muestra.sql` (clientes y contratos
-reales de la muestra, más correos ficticios `.test` para probar el portal). `easyoffice_datos_muestra.sql` es solo para el
-esquema anterior (`easyoffice_er.sql`).
+El CRM (`/crm`) lee y escribe en la base **EO_ER** de PostgreSQL (la de pgAdmin 4). En `Desarrollo/base de datos/scripts/`
+hay solo dos scripts:
+
+| Script | Qué hace |
+|---|---|
+| `easyoffice_DB.sql` | **La base completa** (entrega final): tablas, reglas, vistas, funciones, auditoría, seguridad por fila, roles, permisos, comunas y la tienda. Se ejecuta sobre una base vacía. |
+| `easyoffice_DB_datos_muestra.sql` | Datos de ejemplo: clientes y contratos reales de la muestra, más correos ficticios `.test` para probar el portal, correspondencia, gestiones de cobranza, prospectos y una bolsa de firmas. |
+
+`npm run db:cargar` ejecuta los dos (`-- --vacia`, solo el primero). Los scripts anteriores (el primer modelo
+`easyoffice_er.sql` y las migraciones `easyoffice_v2_*.sql`) quedaron en `scripts/historicos_ya_no_se_usan/`: ya no
+se usan, ver "Migraciones".
 
 1. Completar `PGPASSWORD` en el archivo `.env` (copia de `.env.example`; no se sube a git).
 2. `npm run db:revisar` → comprueba la conexión, los roles, los usuarios del personal y **qué migraciones le faltan**
@@ -31,10 +38,11 @@ esquema anterior (`easyoffice_er.sql`).
    `npm run crear-perfiles -- --restablecer` genera contraseñas nuevas).
 4. `npm run dev` y entrar a <http://localhost:3000/crm>.
 
-### Migraciones
+### Migraciones (solo para bases anteriores)
 
-Una base creada con `easyoffice_v2.sql` completo ya tiene todo. Una base creada antes (la local EO_ER o la de Neon)
-necesita los scripts `easyoffice_v2_*.sql` que se agregaron después, una vez cada uno y en este orden:
+Una base creada con `easyoffice_DB.sql` ya tiene todo y **no necesita ninguna**. Solo una base creada antes con una
+versión anterior del esquema (por ejemplo, una de Neon con datos que no se quieren perder) necesita los scripts que se
+agregaron después. Están en `scripts/historicos_ya_no_se_usan/` y se aplican una vez cada uno, en este orden:
 
 | Script | Qué agrega |
 |---|---|
@@ -50,7 +58,7 @@ necesita los scripts `easyoffice_v2_*.sql` que se agregaron después, una vez ca
 `npm run db:revisar` dice cuáles faltan. Se aplican con `npm run db:migrar -- <archivo.sql>` (sobre `DATABASE_URL` si
 está en `.env`, si no sobre la base local), en pgAdmin (Query Tool → abrir el archivo → F5) o pegándolos en el
 SQL Editor de Neon. Cada uno corre en una transacción: si falla, no queda nada a medias.
-`easyoffice_v2_perfiles_prueba.sql` no es una migración: crea perfiles de prueba (lo mismo que `npm run crear-perfiles`).
+`easyoffice_v2_perfiles_prueba.sql` no es una migración: creaba perfiles de prueba (hoy: `npm run crear-perfiles`).
 
 Cada consulta corre con el rol del usuario (`rol_admin` o `rol_ejecutivo`) y con `app.usuario_actual`,
 así PostgreSQL aplica la seguridad por fila (el ejecutivo ve solo su cartera) y registra la auditoría.
@@ -109,7 +117,7 @@ Las plantillas y los contratos generados se identifican por su ruta relativa a l
 el servidor borra su disco (Render). Al leer, `src/datos/archivos.js` busca primero en la tabla y, si no está, en la
 carpeta; lo que encuentra en la carpeta (las plantillas de git) lo copia a la tabla. Todo lo que se guarda (plantillas
 subidas desde el CRM, contratos generados y firmados, escaneos de correspondencia, PDF de Mi cuenta) va a la tabla.
-Una base anterior necesita `Desarrollo/base de datos/scripts/easyoffice_v2_archivos.sql`; mientras no lo tenga, se usa
+`easyoffice_DB.sql` ya trae la tabla; una base anterior necesita `easyoffice_v2_archivos.sql`; mientras no lo tenga, se usa
 solo la carpeta (y en Render se pierde al reiniciar). Por eso una plantilla subida desde el CRM ya no aparece en la
 carpeta: para llevarla a git, descárguela del CRM.
 
@@ -141,8 +149,8 @@ se ven al instante. `public/js/catalogo.js` queda solo como respaldo: se usa si 
 (`data-planes="..."`); `/domicilio-tributario` muestra todos los de su servicio (`data-familia`), y un plan nuevo de
 otro servicio aparece en `/contratar`.
 
-Base de datos: `easyoffice_v2.sql` ya lo trae; una base anterior necesita
-`Desarrollo/base de datos/scripts/easyoffice_v2_tienda.sql` (crea las tablas y las carga con los planes de siempre).
+Base de datos: `easyoffice_DB.sql` ya lo trae, con los planes de siempre; una base anterior necesita la migración
+`easyoffice_v2_tienda.sql` (ver "Migraciones").
 
 API: `GET /api/crm/admin/tienda`, `POST|PUT|DELETE /api/crm/admin/tienda/servicios[/:codigo]`,
 `POST|PUT|DELETE /api/crm/admin/tienda/planes[/:codigo]`, `PUT /api/crm/admin/tienda/orden/familias|planes`,
@@ -150,9 +158,9 @@ API: `GET /api/crm/admin/tienda`, `POST|PUT|DELETE /api/crm/admin/tienda/servici
 
 ## Documentos de la tienda (Word → borrador con marca de agua → aceptación)
 
-Base de datos: `easyoffice_v2.sql` ya lo trae; una base anterior necesita
-`Desarrollo/base de datos/scripts/easyoffice_v2_documentos_tienda.sql` (tablas `plantilla_planes` y `tickets`,
-columnas `entrega`/`mapa_campos` en plantillas y `estado_cliente`/`aceptado_*` en documentos).
+Base de datos: `easyoffice_DB.sql` ya lo trae (tablas `plantilla_planes` y `tickets`, columnas `entrega`/`mapa_campos`
+en plantillas y `estado_cliente`/`aceptado_*` en documentos); una base anterior necesita la migración
+`easyoffice_v2_documentos_tienda.sql`.
 
 1. **CRM → Tienda → Documentos Word** (permiso `administrar_catalogos`): se sube el `.docx` (queda en
    la base como `plantillas/…`), se vincula a uno o más **planes de la tienda** y se elige la **entrega**:
@@ -215,8 +223,8 @@ Al entrar se elige **Empresa** o **Persona**:
 | Persona (`'natural'`) | Correo + contraseña | El propio cliente (`clientes.email`) |
 
 Las contraseñas están en la tabla **`cuentas_portal`** (bcrypt, una por persona y por cliente: quien representa a
-varias empresas tiene una contraseña en cada una). Una base creada con una versión anterior de `easyoffice_v2.sql`
-necesita el script `Desarrollo/base de datos/scripts/easyoffice_v2_cuentas_portal.sql` (en pgAdmin: Query Tool sobre EO_ER → F5).
+varias empresas tiene una contraseña en cada una). `easyoffice_DB.sql` ya trae la tabla; una base anterior necesita
+la migración `easyoffice_v2_cuentas_portal.sql`.
 
 1. **Crear o recuperar contraseña**: la persona indica tipo, (RUT) y correo. Si está vinculada, recibe un enlace
    por cada cliente. La respuesta es siempre la misma, exista o no la cuenta.
@@ -263,6 +271,13 @@ API: `POST /api/cliente/ingresar`, `POST /api/cliente/clave` (pide el enlace), `
 
 El detalle por tabla y columna está en `Desarrollo/base de datos/diccionario_datos_easyoffice.html`
 (se regenera con `npm run db:diccionario`; el uso en la app se describe en `scripts/diccionario/uso-app.js`).
+
+El **diagrama ER** está en `Desarrollo/base de datos/Diagrama ER/`: `00 Modelo ER completo` (las 42 tablas con todas sus
+columnas) y una imagen por área (`01 Mapa general` … `07 Tienda y archivos`). Se regenera con `npm run db:er` y abriendo
+<http://localhost:4610>: lee `easyoffice_DB.sql`, dibuja con Mermaid y guarda los PNG; las fuentes `.mmd` quedan en
+`Diagrama ER/fuente/` (se pueden abrir en <https://mermaid.live>). Qué muestra cada vista (tablas, columnas, comentarios
+y etiquetas de las relaciones) está en `scripts/er/vistas.js`; si una vista nombra una tabla, columna o llave foránea
+que ya no existe en el SQL, el comando falla en vez de dibujar un diagrama desactualizado.
 
 ### API del CRM (`/api/crm`, requiere sesión)
 
@@ -354,7 +369,7 @@ EasyOfficeWIP/
 ├── server.js            # punto de entrada (levanta src/app.js)
 ├── package.json
 ├── .env.example         # plantilla de conexión a PostgreSQL (.env no se sube)
-├── scripts/             # herramientas: db:revisar, db:migrar, db:cargar, crear-usuario, crear-perfiles, regenerar-archivos
+├── scripts/             # herramientas: db:revisar, db:migrar, db:cargar, db:er, db:diccionario, crear-usuario, crear-perfiles, regenerar-archivos
 ├── tests/               # npm test (API y base en bases desechables) · npm run test:unidad
 ├── src/                 # backend por capas (ver arriba)
 ├── public/              # todo lo que ve el navegador

@@ -1,4 +1,4 @@
-// Genera el diccionario de datos en HTML a partir de easyoffice_v2.sql + descripciones (v1, uso en la app y v2)
+// Genera el diccionario de datos en HTML a partir de easyoffice_DB.sql + descripciones (v1, uso en la app y v2)
 const fs = require('fs');
 const path = require('path');
 const D = require('./descripciones-v2')(require('./uso-app')(require('./descripciones')));
@@ -269,7 +269,7 @@ const html = `<!DOCTYPE html>
   <div class="wrap">
     <div class="brand"><svg width="34" height="20" viewBox="0 0 34 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="#24D356" stroke-width="3"/><circle cx="23" cy="10" r="7.5" stroke="#24D356" stroke-width="3"/></svg><div>EASY OFFICE<small>BASE DE DATOS EO_ER</small></div></div>
     <h1>Diccionario de datos y uso en la aplicación</h1>
-    <p>Generado desde <code>easyoffice_er.sql</code> (PostgreSQL 18): tablas, columnas, tipos, reglas, relaciones, seguridad y automatizaciones, con la explicación de cómo los usa la aplicación web de <code>EasyOfficeWIP</code> (arquitectura por capas, Node.js).</p>
+    <p>Generado desde <code>easyoffice_DB.sql</code> (PostgreSQL 18): tablas, columnas, tipos, reglas, relaciones, seguridad y automatizaciones, con la explicación de cómo los usa la aplicación web de <code>EasyOfficeWIP</code> (arquitectura por capas, Node.js).</p>
   </div>
 </header>
 
@@ -378,7 +378,7 @@ COMMIT;                          -- ROLLBACK si algo falla</code></pre>
       </table></div>
     </section>
 
-    <footer>Easy Office · Proyecto Capstone · Diccionario generado automáticamente desde <code>easyoffice_er.sql</code>; las descripciones de uso reflejan el código de <code>EasyOfficeWIP/src</code>.</footer>
+    <footer>Easy Office · Proyecto Capstone · Diccionario generado automáticamente desde <code>easyoffice_DB.sql</code>; las descripciones de uso reflejan el código de <code>EasyOfficeWIP/src</code>.</footer>
   </main>
 </div>
 </body>

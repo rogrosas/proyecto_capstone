@@ -53,7 +53,7 @@ function generarClave() {
 
 async function rolId(db, rol) {
   const r = await db.query('SELECT id FROM roles WHERE rol = $1', [rol]);
-  if (!r.rows[0]) throw new Error(`No existe el rol "${rol}" en la tabla roles. Cargue primero easyoffice_v2.sql.`);
+  if (!r.rows[0]) throw new Error(`No existe el rol "${rol}" en la tabla roles. Cargue primero easyoffice_DB.sql.`);
   return r.rows[0].id;
 }
 

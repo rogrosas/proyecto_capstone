@@ -1,0 +1,28 @@
+erDiagram
+  usuarios { }
+  sucursales { }
+  empresas_emisoras { }
+  clientes { }
+  representantes_legales { }
+  contratos { }
+  cuentas_portal { }
+  plantillas_documento { }
+  servicios { }
+  documentos { }
+  pagos { }
+  tickets { }
+  tienda_planes { }
+  representantes_legales |o--o{ clientes : "representa a"
+  usuarios |o--o{ clientes : "a cargo de"
+  usuarios |o--o{ contratos : "ejecutivo de"
+  sucursales ||--o{ contratos : "domicilio en"
+  empresas_emisoras ||--o{ contratos : "emite"
+  clientes ||--o{ contratos : "firma"
+  clientes ||--o{ cuentas_portal : "ingresa con"
+  contratos |o--o{ pagos : "se cobra con"
+  servicios }o..o{ contratos : "incluye"
+  plantillas_documento |o--o{ documentos : "se arma con"
+  contratos |o--o{ documentos : "genera"
+  documentos |o--o{ tickets : "reclamo sobre"
+  clientes ||--o{ tickets : "envía"
+  tienda_planes |o..o{ servicios : "se vende como"

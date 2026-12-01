@@ -172,7 +172,7 @@ async function archivoDe(db, id) {
   return r.rows[0] || null;
 }
 
-// documento_versiones existe desde easyoffice_v2.sql; con el esquema original la versión sale del nombre del archivo
+// documento_versiones existe desde el esquema v2 (easyoffice_DB.sql); con el esquema original la versión sale del nombre del archivo
 let hayVersiones = null;
 async function tablaVersiones(db) {
   if (hayVersiones === null) {

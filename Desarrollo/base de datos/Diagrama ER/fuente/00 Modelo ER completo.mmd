@@ -1,0 +1,525 @@
+erDiagram
+  regiones {
+    int id PK
+    text nombre_region
+  }
+  comunas {
+    int id PK
+    text nombre_comuna
+    int region_id FK
+  }
+  direcciones {
+    int id PK
+    text calle
+    text numero
+    text complemento
+    int comuna_id FK
+  }
+  roles {
+    int id PK
+    text rol
+  }
+  permisos {
+    int id PK
+    text permiso
+  }
+  roles_permisos {
+    int rol_id PK, FK
+    int permisos_id PK, FK
+  }
+  usuarios {
+    int id PK
+    text nombre
+    citext email
+    int rol_id FK
+    text password_hash
+    bool activo
+    text totp_secreto
+    bool totp_activo
+    int intentos_fallidos
+    timestamptz bloqueado_hasta
+    timestamptz ultimo_acceso
+    timestamptz creado_en
+  }
+  representantes_legales {
+    int id PK
+    text rut
+    text nombre_completo
+    text nacionalidad
+    text estado_civil
+    text profesion
+    citext email
+    int direccion_id FK
+    int registrado_por FK
+  }
+  empresas_emisoras {
+    int id PK
+    text nombre_comercial
+    text razon_social
+    text rut
+    int representante_legal_id FK
+    date personeria_fecha
+    text personeria_fuente
+    text telefono
+    citext email
+    bool activo
+  }
+  propietarios_inmueble {
+    int id PK
+    text rut
+    text razon_social
+    int representante_legal_id FK
+    int direccion_id FK
+  }
+  sucursales {
+    int id PK
+    int empresa_id FK
+    text nombre
+    int direccion_id FK
+    text rol_propiedad
+    text prefijo_folio
+    int propietario_id FK
+    text unidad_sii
+    bool activo
+  }
+  cuentas_recaudacion {
+    int id PK
+    int empresa_id FK
+    text banco
+    text tipo_cuenta
+    text numero_cuenta
+    text titular
+    text rut_titular
+    bool activa
+  }
+  registros_actividad {
+    bigint id PK
+    int usuario_id FK
+    int cliente_id
+    text tabla_afectada
+    text registro_id
+    text accion
+    text detalle
+    jsonb valores_anteriores
+    jsonb valores_nuevos
+    inet ip
+    text user_agent
+    timestamptz fecha
+  }
+  clientes {
+    int id PK
+    text rut
+    text tipo_persona
+    text razon_social
+    text nombre_fantasia
+    text giro_principal
+    citext email
+    text celular
+    int direccion_id FK
+    int representante_legal_id FK
+    date fecha_escritura
+    text sitio_notaria
+    text origen
+    bool acepta_comunicaciones
+    timestamptz consentimiento_en
+    int registrado_por FK
+    int ejecutivo_id FK
+    timestamptz creado_en
+  }
+  cuentas_portal {
+    int id PK
+    int cliente_id FK
+    citext email
+    text nombre
+    bool autorizado
+    text password_hash
+    bool activo
+    timestamptz clave_definida_en
+    timestamptz ultimo_ingreso
+    int registrado_por FK
+    timestamptz creado_en
+  }
+  servicios {
+    int id PK
+    text codigo
+    text nombre
+    text tipo
+    text descripcion_base
+    numeric precio_lista
+    bool precio_desde
+    text unidad
+    bool incluye_iva
+    text ciclo_pago_defecto
+    int firmas_incluidas
+    jsonb campos_formulario
+    bool activo
+  }
+  tienda_familias {
+    int id PK
+    text codigo
+    text nombre
+    text nota
+    int orden
+    bool activo
+  }
+  tienda_planes {
+    int id PK
+    text codigo
+    int familia_id FK
+    text nombre
+    numeric precio
+    text precio_texto
+    text periodo
+    text recurrencia
+    text grupo
+    text corto
+    text_array caracteristicas
+    text_array detalle
+    int orden
+    bool activo
+  }
+  archivos {
+    text ruta PK
+    bytea contenido
+    int bytes
+    text sha256
+    timestamptz actualizado_en
+  }
+  folios_correlativos {
+    int anio PK
+    int ultimo
+  }
+  contratos {
+    int id PK
+    text folio
+    int empresa_id FK
+    int cliente_id FK
+    int sucursal_id FK
+    int cuenta_recaudacion_id FK
+    text link_pago
+    text lugar_celebracion
+    date fecha_celebracion
+    date fecha_inicio
+    int duracion_meses
+    date fecha_vencimiento
+    bool renovacion_automatica
+    text estado
+    int contrato_anterior_id FK
+    text origen
+    int ejecutivo_id FK
+    text observaciones
+    jsonb datos_formulario
+    timestamptz creado_en
+  }
+  contrato_servicios {
+    int id PK
+    int contrato_id FK
+    smallint orden
+    int servicio_id FK
+    numeric precio
+    text ciclo_pago
+    text descripcion
+  }
+  plantillas_documento {
+    int id PK
+    text tipo_documento
+    int version
+    text familia
+    text archivo_base
+    text contenido_plantilla
+    jsonb campos
+    bool requiere_revision
+    bool activo
+    text entrega
+    jsonb mapa_campos
+  }
+  plantilla_planes {
+    int plantilla_id PK, FK
+    text plan_codigo PK
+  }
+  clausulas_documento {
+    int id PK
+    text familia
+    text codigo
+    text titulo
+    text texto_plantilla
+    jsonb campos
+    bool activo
+  }
+  documentos {
+    int id PK
+    int cliente_id FK
+    int contrato_id FK
+    int servicio_id FK
+    int plantilla_id FK
+    text tipo
+    text lugar
+    date fecha_documento
+    jsonb datos
+    text estado
+    bool requiere_revision
+    int revisado_por FK
+    timestamptz revisado_en
+    int version_aprobada
+    int ejecutivo_id FK
+    text url_archivo
+    text firma_id_externo
+    timestamptz firmado_en
+    text codigo_verificacion
+    timestamptz generado_en
+    text estado_cliente
+    timestamptz publicado_en
+    timestamptz aceptado_en
+    citext aceptado_por
+    inet aceptado_ip
+    int version_aceptada
+    text firma_proveedor
+    timestamptz enviado_firma_en
+    text archivo_firmado
+    text hash_firmado
+  }
+  documento_versiones {
+    int id PK
+    int documento_id FK
+    int version
+    text url_archivo
+    text hash_sha256
+    int generado_por FK
+    timestamptz generado_en
+  }
+  documento_firmantes {
+    int id PK
+    int documento_id FK
+    smallint orden
+    text nombre
+    text rut
+    citext email
+    text estado
+    text id_externo
+    timestamptz firmado_en
+    inet ip
+    text motivo_rechazo
+    timestamptz creado_en
+  }
+  documento_partes {
+    int id PK
+    int documento_id FK
+    smallint orden
+    text rol
+    text tipo_persona
+    text nombre
+    text rut
+    text nacionalidad
+    text estado_civil
+    text profesion
+    int direccion_id FK
+    citext email
+    text telefono
+    text representante_nombre
+    text representante_rut
+    bigint cantidad_acciones
+  }
+  documento_clausulas {
+    int id PK
+    int documento_id FK
+    smallint orden
+    int clausula_id FK
+    jsonb valores
+  }
+  pagos {
+    int id PK
+    int contrato_id FK
+    int documento_id FK
+    numeric monto
+    text estado
+    text pasarela
+    timestamptz fecha_pago
+    smallint cuota
+    smallint total_cuotas
+    text id_transaccion
+    text codigo_autorizacion
+    text ultimos_4
+    jsonb respuesta_pasarela
+    timestamptz conciliado_en
+    text tipo_dte
+    bigint folio_dte
+    text url_dte
+  }
+  config_alertas {
+    int dias_anticipacion PK
+    bool activo
+  }
+  alertas {
+    int id PK
+    int contrato_id FK
+    date fecha_alerta
+    int dias_anticipacion
+    bool notificado
+    text canal
+    timestamptz enviado_en
+  }
+  ejecuciones_avisos {
+    int id PK
+    text origen
+    int usuario_id FK
+    timestamptz iniciado_en
+    timestamptz terminado_en
+    int contratos
+    int correos
+    int sin_correo
+    int errores
+    jsonb detalle
+  }
+  movimientos_firmas {
+    int id PK
+    int cliente_id FK
+    text motivo
+    int cantidad
+    date vence_en
+    int contrato_id FK
+    int documento_id FK
+    text detalle
+    int registrado_por FK
+    timestamptz creado_en
+  }
+  correspondencia {
+    int id PK
+    int cliente_id FK
+    int sucursal_id FK
+    text remitente
+    text tipo
+    text descripcion
+    bool urgente
+    text estado
+    timestamptz recibida_en
+    timestamptz plazo_en
+    timestamptz digitalizada_en
+    timestamptz notificada_en
+    timestamptz leida_en
+    timestamptz retirada_en
+    text url_archivo
+    int registrado_por FK
+  }
+  gestiones {
+    int id PK
+    int cliente_id FK
+    int contrato_id FK
+    int usuario_id FK
+    text tipo
+    text resultado
+    text nota
+    date proxima_accion_en
+    timestamptz creado_en
+  }
+  prospectos {
+    int id PK
+    text nombre
+    citext email
+    text celular
+    text servicio_interes
+    text mensaje
+    text origen
+    text estado
+    int asignado_a FK
+    int cliente_id FK
+    bool acepta_comunicaciones
+    timestamptz creado_en
+  }
+  carros {
+    int id PK
+    citext email
+    int servicio_id FK
+    text codigo_plan
+    jsonb datos
+    timestamptz creado_en
+    timestamptz recordado_en
+    int convertido_contrato_id FK
+    timestamptz convertido_en
+  }
+  solicitudes_titular {
+    int id PK
+    int cliente_id FK
+    citext email
+    text tipo
+    text detalle
+    text estado
+    timestamptz recibida_en
+    date plazo_en
+    timestamptz respondida_en
+    text respuesta
+    int atendida_por FK
+  }
+  tickets {
+    int id PK
+    int cliente_id FK
+    int documento_id FK
+    citext email
+    text motivo
+    text detalle
+    text estado
+    text respuesta
+    int atendido_por FK
+    timestamptz creado_en
+    timestamptz actualizado_en
+  }
+  ticket_mensajes {
+    int id PK
+    int ticket_id FK
+    text autor_tipo
+    int usuario_id FK
+    citext email
+    text texto
+    timestamptz creado_en
+  }
+  regiones ||--o{ comunas : "agrupa"
+  comunas ||--o{ direcciones : "en"
+  roles ||--o{ roles_permisos : "concede"
+  permisos ||--o{ roles_permisos : "se concede en"
+  roles ||--o{ usuarios : "tiene"
+  direcciones |o--o{ representantes_legales : "domicilio"
+  representantes_legales |o--o{ empresas_emisoras : "representa a"
+  representantes_legales |o--o{ propietarios_inmueble : "representa a"
+  direcciones |o--o{ propietarios_inmueble : "domicilio"
+  empresas_emisoras ||--o{ sucursales : "opera"
+  direcciones ||--o{ sucursales : "ubicada en"
+  propietarios_inmueble |o--o{ sucursales : "autoriza el uso"
+  empresas_emisoras ||--o{ cuentas_recaudacion : "cobra en"
+  direcciones |o--o{ clientes : "domicilio"
+  representantes_legales |o--o{ clientes : "representa a"
+  clientes ||--o{ cuentas_portal : "ingresa con"
+  tienda_familias ||--o{ tienda_planes : "agrupa"
+  empresas_emisoras ||--o{ contratos : "emite"
+  clientes ||--o{ contratos : "firma"
+  sucursales ||--o{ contratos : "domicilio en"
+  cuentas_recaudacion |o--o{ contratos : "se paga en"
+  contratos |o--o| contratos : "renueva a"
+  contratos ||--o{ contrato_servicios : "incluye"
+  servicios ||--o{ contrato_servicios : "se vende en"
+  plantillas_documento ||--o{ plantilla_planes : "se vende en"
+  clientes ||--o{ documentos : "es de"
+  servicios |o--o{ documentos : "sobre"
+  plantillas_documento |o--o{ documentos : "se arma con"
+  contratos |o--o{ documentos : "genera"
+  documentos ||--o{ documento_versiones : "versiones"
+  documentos ||--o{ documento_firmantes : "lo firman"
+  documentos ||--o{ documento_partes : "comparecen"
+  direcciones |o--o{ documento_partes : "direccion"
+  documentos ||--o{ documento_clausulas : "incluye"
+  clausulas_documento ||--o{ documento_clausulas : "se usa en"
+  contratos |o--o{ pagos : "se cobra con"
+  documentos |o--o{ pagos : "se cobra con"
+  contratos ||--o{ alertas : "avisa vencimiento"
+  clientes ||--o{ movimientos_firmas : "saldo de firmas"
+  documentos |o--o{ movimientos_firmas : "consume firma"
+  contratos |o--o{ movimientos_firmas : "contrato"
+  clientes ||--o{ correspondencia : "recibe"
+  sucursales ||--o{ correspondencia : "sucursal"
+  clientes ||--o{ gestiones : "cliente"
+  contratos |o--o{ gestiones : "seguimiento"
+  clientes |o--o{ prospectos : "se convierte en"
+  servicios |o--o{ carros : "en el carro"
+  contratos |o--o{ carros : "compra terminada"
+  clientes |o--o{ solicitudes_titular : "Ley 21.719"
+  clientes ||--o{ tickets : "envía"
+  documentos |o--o{ tickets : "reclamo sobre"
+  tickets ||--o{ ticket_mensajes : "conversación"

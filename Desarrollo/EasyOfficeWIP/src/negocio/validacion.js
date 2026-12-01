@@ -1,6 +1,6 @@
 /* =========================================================
    CAPA DE NEGOCIO · Validación y normalización de datos de entrada.
-   Replica las reglas CHECK de easyoffice_er.sql para dar mensajes
+   Replica las reglas CHECK de easyoffice_DB.sql para dar mensajes
    claros antes de llegar a la base de datos (que igual las vuelve a
    validar).
    ========================================================= */

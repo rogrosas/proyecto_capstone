@@ -3,7 +3,7 @@
 
    Cada archivo de pruebas arma su propio ambiente aislado:
    - una base NUEVA (eo_prueba_<proceso>_<hora>) creada con los scripts de
-     "base de datos/scripts" (easyoffice_v2.sql + datos de muestra): nunca toca EO_ER;
+     "base de datos/scripts" (easyoffice_DB.sql + datos de muestra): nunca toca EO_ER;
    - la aplicación en un puerto libre, con carpetas temporales para los
      contratos Word y los correos;
    - usuarios de prueba con contraseñas aleatorias.
@@ -20,7 +20,7 @@ const { Client } = require('pg');
 const bcrypt = require('bcryptjs');
 
 const BD_DIR = path.resolve(__dirname, '..', '..', '..', 'base de datos');
-const SCRIPTS = ['easyoffice_v2.sql', 'easyoffice_v2_datos_muestra.sql'];
+const SCRIPTS = ['easyoffice_DB.sql', 'easyoffice_DB_datos_muestra.sql'];
 const PREFIJO = 'eo_prueba_';
 
 // Las pruebas crean bases propias con PGHOST/PGUSER/PGPASSWORD: nunca usan la base en la nube

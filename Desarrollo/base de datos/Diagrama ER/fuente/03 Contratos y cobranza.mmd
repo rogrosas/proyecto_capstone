@@ -1,0 +1,76 @@
+erDiagram
+  usuarios { }
+  cuentas_recaudacion { }
+  sucursales { }
+  empresas_emisoras { }
+  clientes { }
+  contratos {
+    int id PK
+    text folio "LF-0152-2026"
+    int cliente_id FK
+    int empresa_id FK
+    int sucursal_id FK
+    int cuenta_recaudacion_id FK
+    date fecha_inicio
+    date fecha_vencimiento "la calcula la base"
+    text estado "pendiente, activo, vencido, cancelado"
+    text origen "crm o web"
+    int contrato_anterior_id FK "renovación"
+    int ejecutivo_id FK
+  }
+  servicios {
+    int id PK
+    text codigo "plan de la tienda, ej. dom-anual"
+    text nombre
+    numeric precio_lista
+    text ciclo_pago_defecto
+  }
+  contrato_servicios {
+    int id PK
+    int contrato_id FK
+    int servicio_id FK
+    numeric precio
+    text ciclo_pago
+  }
+  alertas {
+    int id PK
+    int contrato_id FK
+    date fecha_alerta "60, 30, 15 y 7 días antes"
+    bool notificado
+  }
+  pagos {
+    int id PK
+    int contrato_id FK
+    int documento_id FK
+    numeric monto
+    text estado
+    text pasarela "Webpay, Mercado Pago, transferencia"
+    smallint cuota
+  }
+  gestiones {
+    int id PK
+    int cliente_id FK
+    int contrato_id FK
+    int usuario_id FK
+    text tipo "llamada, correo..."
+    text resultado
+  }
+  carros {
+    int id PK
+    citext email
+    int servicio_id FK
+    int convertido_contrato_id FK
+  }
+  usuarios |o--o{ contratos : "ejecutivo de"
+  cuentas_recaudacion |o--o{ contratos : "se paga en"
+  sucursales ||--o{ contratos : "domicilio en"
+  empresas_emisoras ||--o{ contratos : "emite"
+  clientes ||--o{ contratos : "firma"
+  contratos |o--o| contratos : "renueva a"
+  contratos ||--o{ alertas : "avisa vencimiento"
+  contratos |o--o{ pagos : "se cobra con"
+  contratos ||--o{ contrato_servicios : "incluye"
+  servicios ||--o{ contrato_servicios : "se vende en"
+  contratos |o--o{ gestiones : "seguimiento"
+  contratos |o--o{ carros : "compra terminada"
+  servicios |o--o{ carros : "en el carro"

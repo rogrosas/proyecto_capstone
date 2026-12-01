@@ -1,0 +1,47 @@
+erDiagram
+  servicios { }
+  documentos { }
+  correspondencia { }
+  tienda_familias {
+    int id PK
+    text codigo "ej. domicilio"
+    text nombre "pestaña de /contratar"
+    text nota
+    int orden
+    bool activo "visible en el sitio"
+  }
+  tienda_planes {
+    int id PK
+    text codigo "ej. dom-anual"
+    int familia_id FK
+    text nombre
+    numeric precio "NULL = se cotiza"
+    text periodo
+    text_array caracteristicas "tarjeta de /contratar"
+    int orden
+    bool activo
+  }
+  plantilla_planes {
+    int plantilla_id PK, FK
+    text plan_codigo PK "código del plan"
+  }
+  plantillas_documento {
+    int id PK
+    text tipo_documento
+    text archivo_base "ruta del Word"
+    text entrega "automática o con revisión"
+  }
+  archivos {
+    text ruta PK "misma ruta que guardan las tablas"
+    bytea contenido "Word, PDF o escaneo"
+    int bytes
+    text sha256 "huella"
+    timestamptz actualizado_en
+  }
+  tienda_familias ||--o{ tienda_planes : "agrupa"
+  tienda_planes |o..o{ plantilla_planes : "genera documentos"
+  plantillas_documento ||--o{ plantilla_planes : "se vende en"
+  tienda_planes |o..o{ servicios : "se vende como"
+  archivos |o..o| plantillas_documento : "su Word"
+  archivos |o..o{ documentos : "Word y PDF"
+  archivos |o..o| correspondencia : "escaneo"

@@ -5,7 +5,8 @@
 -- Trae TODO lo de EO_ER: tablas, reglas, vistas, funciones, disparadores,
 -- auditoría, seguridad por fila, permisos y los datos actuales (clientes,
 -- contratos, documentos, pagos, tickets, usuarios de prueba…).
--- Equivale a easyoffice_v2.sql + todas las migraciones de scripts/ + los datos.
+-- Equivale a scripts/easyoffice_DB.sql (antes easyoffice_v2.sql + las migraciones que hoy están en
+-- scripts/historicos_ya_no_se_usan/) + los datos de EO_ER.
 -- Al final trae además (actualizado el 19-11-2026): las 346 comunas de Chile, los permisos
 -- de tickets y de clientes (ver_todos_los_*, responder_tickets, asignar_clientes) y el
 -- ejecutivo a cargo de cada cliente (migraciones comunas_permisos y cartera).

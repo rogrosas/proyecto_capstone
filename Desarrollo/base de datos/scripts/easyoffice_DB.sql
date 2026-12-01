@@ -1,8 +1,21 @@
 -- =====================================================================
--- EASY OFFICE · Base de datos v2
+-- EASY OFFICE · Base de datos (entrega final)
 -- PostgreSQL 15+ (probado en 18). Ejecutar completo sobre una base VACÍA.
 --
--- Conserva toda la lógica de easyoffice_er.sql (folios, vencimientos,
+-- Es el ÚNICO script del esquema: trae todo lo que antes estaba repartido
+-- en easyoffice_er.sql y en las migraciones easyoffice_v2_*.sql (que quedaron
+-- en scripts/historicos_ya_no_se_usan/). Datos de ejemplo, aparte:
+-- easyoffice_DB_datos_muestra.sql.
+--
+-- CÓMO CARGARLO
+--   Desde Desarrollo/EasyOfficeWIP:  npm run db:cargar   (esquema + datos de muestra;
+--                                    "-- --vacia" solo el esquema). Usa DATABASE_URL
+--                                    (Neon) si está en .env, si no la base local.
+--   pgAdmin: base vacía → Tools → Query Tool → abrir este archivo → F5, y luego
+--            easyoffice_DB_datos_muestra.sql si se quieren datos de ejemplo.
+--   Neon:    SQL Editor → pegar el contenido → Run.
+--
+-- Conserva toda la lógica del primer modelo (easyoffice_er.sql: folios, vencimientos,
 -- alertas, precios por defecto, revisión humana, vistas del contrato,
 -- auditoría inmutable, seguridad por fila y roles) y agrega:
 --

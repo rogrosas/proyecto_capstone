@@ -1,16 +1,19 @@
 -- =====================================================================
--- EASY OFFICE · Datos de muestra para easyoffice_v2.sql
--- Ejecutar UNA vez sobre la base creada con easyoffice_v2.sql (con la tabla cuentas_portal).
+-- EASY OFFICE · Datos de muestra (entrega final)
+-- Ejecutar UNA vez, después de easyoffice_DB.sql, sobre esa base recién creada.
+-- (npm run db:cargar hace las dos cosas.)
 --
 -- Origen: hoja INFORMACIONES, las 2 filas de la muestra de campos y los contratos
--- LF-0150-2026 (bodega) y LF-0152-2026 (oficina), igual que easyoffice_datos_muestra.sql.
--- Diferencias con ese archivo (que es para easyoffice_er.sql):
---   - No crea regiones, comunas ni roles: easyoffice_v2.sql ya los trae ("Til Til" → "Tiltil").
+-- LF-0150-2026 (bodega) y LF-0152-2026 (oficina) del Excel de Easy Office.
+--   - No crea regiones, comunas, roles ni la tienda: easyoffice_DB.sql ya los trae.
 --   - Las plantillas apuntan a los .docx reales de la carpeta Contratos.
 --   - Datos ficticios (dominio .test) para probar el portal /mi-cuenta: correo de los
 --     representantes legales y una clienta persona natural con su contrato.
---   - Tienda: planes de domicilio vinculados a los contratos de oficina y bodega
---     (requiere easyoffice_v2_documentos_tienda.sql si la base es anterior).
+--   - Tienda: planes de domicilio vinculados a los contratos de oficina y bodega.
+--   - Operación diaria (al final): correspondencia recibida, gestiones de cobranza,
+--     prospectos y una bolsa de firmas. No trae tickets: los crea el cliente desde
+--     /mi-cuenta (un ticket hace visible a su cliente para todo el personal con el
+--     permiso ver_todos_los_tickets, y las pruebas de cartera parten sin ninguno).
 -- NO incluye la fila PROMIN SPA del formulario: el RUT de su representante
 -- (10.970.598-9) tiene dígito verificador inválido (el correcto sería 10.970.598-5).
 --
@@ -252,7 +255,7 @@ FROM contratos k JOIN clientes cl ON cl.id = k.cliente_id
 WHERE cl.rut = '16543210-K';
 
 -- ---------- Tienda: servicio de cada plan y documentos que genera la compra ----------
--- servicios.codigo = id del plan en public/js/catalogo.js. Los planes sin servicio se crean solos al venderse.
+-- servicios.codigo = código del plan de la tienda (tienda_planes.codigo). Los planes sin servicio se crean solos al venderse.
 UPDATE servicios SET codigo = 'dom-anual' WHERE nombre = 'DOMICILIO TRIBUTARIO';
 UPDATE servicios SET codigo = 'dom-bod'   WHERE nombre = 'BODEGA VIRTUAL';
 
@@ -265,5 +268,51 @@ JOIN plantillas_documento p ON p.tipo_documento = v.tipo;
 
 -- Oficina: la revisa el personal antes de publicarla. Bodega: llega directo al cliente para su revisión.
 UPDATE plantillas_documento SET entrega = 'automatica' WHERE tipo_documento = 'CONTRATO DE SERVICIOS BODEGA';
+
+-- =====================================================================
+-- Operación diaria (ejemplos para que cada sección del CRM y del portal tenga algo que mostrar)
+-- =====================================================================
+
+-- ---------- Correspondencia recibida en la oficina (CRM → Correspondencia, Mi cuenta) ----------
+-- Fiscal y judicial son urgentes. Una ya avisada al cliente, una por avisar y una retirada.
+INSERT INTO correspondencia (cliente_id, sucursal_id, remitente, tipo, descripcion, urgente, estado,
+                             recibida_en, plazo_en, digitalizada_en, notificada_en, retirada_en)
+SELECT cl.id, su.id, v.remitente, v.tipo, v.descripcion, v.urgente, v.estado,
+       v.recibida, v.recibida + interval '24 hours', v.digitalizada, v.notificada, v.retirada
+FROM (VALUES
+  ('77496835-0', 'Servicio de Impuestos Internos', 'fiscal', 'Citación por declaración de IVA (F29) de septiembre.', true, 'notificada',
+   TIMESTAMPTZ '2026-10-06 10:15-03', TIMESTAMPTZ '2026-10-06 11:00-03', TIMESTAMPTZ '2026-10-06 11:05-03', NULL::timestamptz),
+  ('78332529-2', 'Banco Estado', 'bancaria', 'Estado de cuenta corriente.', false, 'recibida',
+   TIMESTAMPTZ '2026-10-08 09:30-03', NULL, NULL, NULL),
+  ('16543210-K', 'Tesorería General de la República', 'fiscal', 'Aviso de cobro de contribuciones.', true, 'retirada',
+   TIMESTAMPTZ '2026-09-20 16:40-03', TIMESTAMPTZ '2026-09-20 17:00-03', TIMESTAMPTZ '2026-09-20 17:02-03', TIMESTAMPTZ '2026-09-23 12:00-03')
+) v(rut, remitente, tipo, descripcion, urgente, estado, recibida, digitalizada, notificada, retirada)
+JOIN clientes cl ON cl.rut = v.rut
+JOIN sucursales su ON su.prefijo_folio = 'LF';
+
+-- ---------- Gestiones de cobranza (detalle del contrato → Gestiones) ----------
+INSERT INTO gestiones (cliente_id, contrato_id, usuario_id, tipo, resultado, nota, proxima_accion_en, creado_en)
+SELECT k.cliente_id, k.id, u.id, v.tipo, v.resultado, v.nota, v.proxima, v.creado
+FROM (VALUES
+  ('LF-0152-2026', 'llamada',   'promete_pago',  'Se llamó por la segunda cuota; promete pagar con Webpay esta semana.', DATE '2026-10-10', TIMESTAMPTZ '2026-10-05 11:30-03'),
+  ('LF-01-2026',   'correo',    'sin_respuesta', 'Aviso de renovación enviado por correo.',                             DATE '2026-12-01', TIMESTAMPTZ '2026-11-14 10:00-03')
+) v(folio, tipo, resultado, nota, proxima, creado)
+JOIN contratos k ON k.folio = v.folio
+JOIN usuarios u ON u.email = 'diego.munoz@easyoffice.cl';
+
+-- ---------- Prospectos (personas interesadas que aún no son clientes) ----------
+INSERT INTO prospectos (nombre, email, celular, servicio_interes, mensaje, origen, estado, asignado_a, acepta_comunicaciones, creado_en)
+SELECT v.nombre, v.email, v.celular, v.servicio, v.mensaje, v.origen, v.estado, u.id, v.acepta, v.creado
+FROM (VALUES
+  ('Francisca Morales', 'francisca.morales@ejemplo.test', '956781234', 'Domicilio tributario', '¿Incluye recepción de correspondencia?', 'web', 'nuevo', true, TIMESTAMPTZ '2026-11-10 20:15-03'),
+  ('Tomás Riquelme',    NULL,                             '978123456', 'Creación de empresas', 'Llamó para cotizar una SpA con domicilio.', 'telefono', 'contactado', false, TIMESTAMPTZ '2026-11-12 12:40-03')
+) v(nombre, email, celular, servicio, mensaje, origen, estado, acepta, creado)
+JOIN usuarios u ON u.email = 'diego.munoz@easyoffice.cl';
+
+-- ---------- Bolsa de firmas electrónicas (saldo en v_saldo_firmas y en Mi cuenta) ----------
+INSERT INTO movimientos_firmas (cliente_id, motivo, cantidad, vence_en, contrato_id, detalle, creado_en)
+SELECT k.cliente_id, 'compra', 10, DATE '2027-01-15', k.id, 'Bolsa de 10 firmas electrónicas avanzadas', TIMESTAMPTZ '2026-01-15 10:00-03'
+FROM contratos k WHERE k.folio = 'LF-02-2026';
+
 
 COMMIT;

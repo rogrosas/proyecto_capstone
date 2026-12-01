@@ -39,7 +39,10 @@ describe('Bitácora de gestiones', () => {
     return A('GET', '/api/crm/dashboard');
   }, (r) => !r.accion.some((a) => a.tipo === 'seguimiento' && a.cliente_id === cl.id));
   it('queda en la auditoría', async () => {
-    const r = await entorno.sql("SELECT count(*)::int AS n FROM registros_actividad WHERE tabla_afectada = 'gestiones' AND accion = 'INSERT'");
+    // Las dos registradas en esta prueba (los datos de muestra traen otras gestiones)
+    const r = await entorno.sql(`SELECT count(*)::int AS n FROM registros_actividad
+                                  WHERE tabla_afectada = 'gestiones' AND accion = 'INSERT'
+                                    AND valores_nuevos->>'nota' IN ('Paga el viernes por transferencia.', 'Pagó.')`);
     assert.equal(r[0].n, 2);
   });
   describe('ejecutivo', () => {

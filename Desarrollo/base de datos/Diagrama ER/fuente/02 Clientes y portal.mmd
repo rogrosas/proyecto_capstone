@@ -1,0 +1,59 @@
+erDiagram
+  direcciones { }
+  usuarios { }
+  tickets { }
+  representantes_legales {
+    int id PK
+    text rut "único"
+    text nombre_completo
+    citext email "con él ingresa al portal"
+    int direccion_id FK
+  }
+  clientes {
+    int id PK
+    text rut "único, con dígito verificador"
+    text tipo_persona "natural o jurídica"
+    text razon_social
+    citext email
+    int representante_legal_id FK
+    int direccion_id FK
+    int ejecutivo_id FK "ejecutivo a cargo"
+    text origen "crm, web o migración"
+  }
+  cuentas_portal {
+    int id PK
+    int cliente_id FK
+    citext email
+    bool autorizado "agregada desde el CRM"
+    text password_hash "bcrypt"
+    bool activo
+  }
+  prospectos {
+    int id PK
+    text nombre
+    text estado
+    int cliente_id FK
+  }
+  solicitudes_titular {
+    int id PK
+    int cliente_id FK
+    text tipo "acceso, rectificación..."
+    date plazo_en
+  }
+  correspondencia {
+    int id PK
+    int cliente_id FK
+    int sucursal_id FK
+    text remitente "SII, TGR..."
+    text estado
+    text url_archivo "escaneo (tabla archivos)"
+  }
+  direcciones |o--o{ representantes_legales : "domicilio"
+  direcciones |o--o{ clientes : "domicilio"
+  representantes_legales |o--o{ clientes : "representa a"
+  usuarios |o--o{ clientes : "a cargo de"
+  clientes ||--o{ cuentas_portal : "acceso al portal"
+  clientes |o--o{ prospectos : "se convierte en"
+  clientes |o--o{ solicitudes_titular : "Ley 21.719"
+  clientes ||--o{ correspondencia : "recibe"
+  clientes ||--o{ tickets : "envía"

@@ -4,7 +4,7 @@
    conUsuario(): abre una transacción, adopta el rol de base de datos
    del usuario (rol_admin o rol_ejecutivo) y fija app.usuario_actual /
    app.rol_actual. Así PostgreSQL aplica la seguridad por fila y la
-   auditoría definidas en easyoffice_er.sql.
+   auditoría definidas en easyoffice_DB.sql.
 
    consultaSistema(): consulta con el usuario de conexión, solo para el
    inicio de sesión y el registro de accesos.
@@ -24,7 +24,7 @@ const pool = new Pool({
 });
 pool.on('error', (err) => console.error('[bd] error en conexión inactiva:', err.message));
 
-const SIN_TIENDA = 'La base aún no tiene las tablas de la tienda: ejecute easyoffice_v2_tienda.sql.';
+const SIN_TIENDA = 'La base aún no tiene las tablas de la tienda: ejecute easyoffice_v2_tienda.sql (base de datos/scripts/historicos_ya_no_se_usan).';
 
 // Traduce los códigos de error de PostgreSQL a errores de la aplicación
 // https://www.postgresql.org/docs/current/errcodes-appendix.html

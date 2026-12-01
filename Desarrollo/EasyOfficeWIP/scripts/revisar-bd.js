@@ -50,8 +50,8 @@ const info = (t) => console.log('    ' + t);
       }
     }
 
-    // 3. Migraciones de "base de datos/scripts" que le faltan a esta base (una base creada con
-    //    easyoffice_v2.sql completo ya las tiene todas). Se reconocen por lo que crea cada una.
+    // 3. Migraciones de "base de datos/scripts/historicos_ya_no_se_usan" que le faltan a esta base
+    //    (una base creada con easyoffice_DB.sql ya las tiene todas). Se reconocen por lo que crea cada una.
     const existe = async (sql) => Boolean((await pool.query(sql)).rows[0]?.ok);
     const tabla = (t) => `SELECT to_regclass('${t}') IS NOT NULL AS ok`;
     const columna = (t, c) => `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = '${t}' AND column_name = '${c}') AS ok`;
@@ -71,7 +71,8 @@ const info = (t) => console.log('    ' + t);
     console.log('');
     if (!faltan.length) ok('La base tiene todas las migraciones.');
     else {
-      mal(`Faltan ${faltan.length} migración(es). Ejecútelas en este orden (npm run db:migrar -- <archivo>, o en el SQL Editor de Neon):`);
+      mal(`Faltan ${faltan.length} migración(es) (base anterior a easyoffice_DB.sql). Ejecútelas en este orden`);
+      info('(npm run db:migrar -- <archivo>, o en el SQL Editor de Neon; están en base de datos/scripts/historicos_ya_no_se_usan):');
       faltan.forEach(([archivo, que]) => info(`${archivo.padEnd(40)} ${que}`));
     }
 

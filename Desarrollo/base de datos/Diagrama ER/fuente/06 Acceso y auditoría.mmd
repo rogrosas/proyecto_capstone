@@ -1,0 +1,36 @@
+erDiagram
+  roles {
+    int id PK
+    text rol "dueno, admin, ejecutivo, recepcion"
+  }
+  permisos {
+    int id PK
+    text permiso "ver_todos_los_clientes, responder_tickets..."
+  }
+  roles_permisos {
+    int rol_id PK, FK
+    int permisos_id PK, FK
+  }
+  usuarios {
+    int id PK
+    text nombre
+    citext email "único"
+    int rol_id FK
+    text password_hash "bcrypt"
+    bool totp_activo "segundo factor"
+    bool activo
+    int intentos_fallidos
+  }
+  registros_actividad {
+    bigint id PK
+    int usuario_id FK "personal"
+    int cliente_id "cliente del portal"
+    text tabla_afectada
+    text accion "INSERT, UPDATE, LOGIN..."
+    jsonb valores_anteriores
+    jsonb valores_nuevos
+  }
+  roles ||--o{ usuarios : "tiene"
+  roles ||--o{ roles_permisos : "concede"
+  permisos ||--o{ roles_permisos : "se concede en"
+  usuarios |o--o{ registros_actividad : "hizo"

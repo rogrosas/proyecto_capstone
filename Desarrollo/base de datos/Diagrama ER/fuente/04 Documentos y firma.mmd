@@ -1,0 +1,97 @@
+erDiagram
+  servicios { }
+  contratos { }
+  clientes { }
+  pagos { }
+  archivos { }
+  plantillas_documento {
+    int id PK
+    text tipo_documento
+    text archivo_base "ruta del Word (tabla archivos)"
+    text entrega "automática o con revisión"
+    jsonb mapa_campos "qué dato va en cada marca"
+  }
+  plantilla_planes {
+    int plantilla_id PK, FK
+    text plan_codigo PK "código del plan en la tienda"
+  }
+  clausulas_documento {
+    int id PK
+    text familia
+    text titulo
+  }
+  documentos {
+    int id PK
+    int cliente_id FK
+    int contrato_id FK
+    int plantilla_id FK
+    text estado "borrador ... firmado"
+    text url_archivo "ruta del Word generado"
+    text estado_cliente "por revisar, aceptado, objetado"
+    timestamptz aceptado_en
+    text archivo_firmado "el cliente lo baja en PDF"
+    text codigo_verificacion "EO-XXXX-XXXX"
+  }
+  documento_versiones {
+    int id PK
+    int documento_id FK
+    int version
+    text hash_sha256
+  }
+  documento_partes {
+    int id PK
+    int documento_id FK
+    text rol
+    text nombre
+    text rut
+  }
+  documento_clausulas {
+    int id PK
+    int documento_id FK
+    int clausula_id FK
+  }
+  documento_firmantes {
+    int id PK
+    int documento_id FK
+    text nombre
+    citext email
+    text estado "pendiente, firmado, rechazado"
+    timestamptz firmado_en
+  }
+  tickets {
+    int id PK
+    int cliente_id FK
+    int documento_id FK
+    text motivo
+    text estado "abierto ... cerrado"
+  }
+  ticket_mensajes {
+    int id PK
+    int ticket_id FK
+    text autor_tipo "cliente, personal o sistema"
+    text texto
+  }
+  movimientos_firmas {
+    int id PK
+    int cliente_id FK
+    int documento_id FK
+    text motivo "compra, consumo, ajuste"
+    int cantidad
+  }
+  plantillas_documento ||--o{ plantilla_planes : "se vende en"
+  plantillas_documento |o--o{ documentos : "se arma con"
+  servicios |o--o{ documentos : "sobre"
+  contratos |o--o{ documentos : "genera"
+  clientes ||--o{ documentos : "es de"
+  documentos ||--o{ documento_versiones : "versiones"
+  documentos ||--o{ documento_partes : "comparecen"
+  documentos ||--o{ documento_clausulas : "incluye"
+  clausulas_documento ||--o{ documento_clausulas : "se usa en"
+  documentos ||--o{ documento_firmantes : "lo firman"
+  documentos |o--o{ tickets : "reclamo sobre"
+  clientes ||--o{ tickets : "envía"
+  tickets ||--o{ ticket_mensajes : "conversación"
+  documentos |o--o{ pagos : "se cobra con"
+  documentos |o--o{ movimientos_firmas : "consume firma"
+  clientes ||--o{ movimientos_firmas : "saldo de firmas"
+  archivos |o..o{ documentos : "Word y PDF"

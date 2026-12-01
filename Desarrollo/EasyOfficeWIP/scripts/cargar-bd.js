@@ -15,8 +15,8 @@ const path = require('path');
 const { Client } = require('pg');
 
 const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'base de datos', 'scripts');
-const scripts = ['easyoffice_v2.sql'];
-if (!process.argv.includes('--vacia')) scripts.push('easyoffice_v2_datos_muestra.sql');
+const scripts = ['easyoffice_DB.sql'];
+if (!process.argv.includes('--vacia')) scripts.push('easyoffice_DB_datos_muestra.sql');
 
 (async () => {
   if (!process.env.DATABASE_URL) {

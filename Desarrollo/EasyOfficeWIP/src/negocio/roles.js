@@ -1,6 +1,6 @@
 /* =========================================================
    CAPA DE NEGOCIO · Reglas de roles y permisos.
-   esAdmin debe coincidir con app_es_admin() de easyoffice_v2.sql.
+   esAdmin debe coincidir con app_es_admin() de easyoffice_DB.sql.
    Los permisos de cada rol (roles_permisos) se leen de la base en cada
    revisión: un cambio en Administración → Roles rige de inmediato, también
    para las sesiones abiertas. Los administradores (admin, dueno) tienen todos.

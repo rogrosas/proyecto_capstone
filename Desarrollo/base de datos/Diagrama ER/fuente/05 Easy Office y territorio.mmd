@@ -1,0 +1,54 @@
+erDiagram
+  representantes_legales { }
+  regiones {
+    int id PK
+    text nombre_region
+  }
+  comunas {
+    int id PK
+    text nombre_comuna
+    int region_id FK
+  }
+  direcciones {
+    int id PK
+    text calle
+    text numero
+    int comuna_id FK
+  }
+  empresas_emisoras {
+    int id PK
+    text nombre_comercial "EASY OFFICE, INOFFICE"
+    text razon_social
+    text rut
+    int representante_legal_id FK
+  }
+  propietarios_inmueble {
+    int id PK
+    text rut
+    text razon_social
+    int representante_legal_id FK
+    int direccion_id FK
+  }
+  cuentas_recaudacion {
+    int id PK
+    int empresa_id FK
+    text banco
+    text numero_cuenta
+  }
+  sucursales {
+    int id PK
+    int empresa_id FK
+    int direccion_id FK
+    int propietario_id FK
+    text prefijo_folio "LF, VL, SA"
+    text rol_propiedad
+  }
+  regiones ||--o{ comunas : "agrupa"
+  comunas ||--o{ direcciones : "en"
+  representantes_legales |o--o{ empresas_emisoras : "representa a"
+  representantes_legales |o--o{ propietarios_inmueble : "representa a"
+  direcciones |o--o{ propietarios_inmueble : "domicilio"
+  direcciones ||--o{ sucursales : "ubicada en"
+  empresas_emisoras ||--o{ cuentas_recaudacion : "cobra en"
+  empresas_emisoras ||--o{ sucursales : "opera"
+  propietarios_inmueble |o--o{ sucursales : "autoriza el uso"

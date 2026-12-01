@@ -1,8 +1,10 @@
 /* =========================================================
    npm run db:migrar -- <archivo.sql>
-   Ejecuta una migración de "base de datos/scripts" sobre la base que usa la
+   Ejecuta una migración de "base de datos/scripts/historicos_ya_no_se_usan" sobre la base que usa la
    aplicación: DATABASE_URL (Neon) si está en .env, o si no la local (PG*).
-   Sirve cuando no hay pgAdmin (por ejemplo, la base de Neon).
+   Sirve cuando no hay pgAdmin (por ejemplo, la base de Neon). Una base nueva no necesita
+   migraciones: se crea con easyoffice_DB.sql (npm run db:cargar); esto es solo para una
+   base creada antes con una versión anterior del esquema.
    - Solo acepta archivos de esa carpeta (sin rutas).
    - Cada migración trae su propio BEGIN/COMMIT: si algo falla, no queda nada a medias.
    ========================================================= */
@@ -10,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
 
-const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'base de datos', 'scripts');
+const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'base de datos', 'scripts', 'historicos_ya_no_se_usan');
 const archivo = process.argv[2];
 
 (async () => {
