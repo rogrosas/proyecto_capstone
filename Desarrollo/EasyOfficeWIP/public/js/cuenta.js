@@ -616,10 +616,24 @@
         </div>`).join('')}</div>`;
   }
 
-  function datos(p) {
+  /* ---------- Mis datos: datos registrados y derechos sobre los datos personales (Ley 19.628 y 21.719) ---------- */
+  const SOL = { recibida: ['amb', 'Recibida'], en_proceso: ['blu', 'En proceso'], respondida: ['grn', 'Respondida'], rechazada: ['red', 'Rechazada'] };
+  const AYUDA_SOL = {
+    acceso: 'Le informamos qué datos suyos tenemos, para qué los usamos y con quién los compartimos.',
+    rectificacion: 'Corregimos un dato inexacto o incompleto. Indique cuál y el valor correcto.',
+    supresion: 'Eliminamos sus datos. Los contratos, documentos y pagos se conservan solo el plazo que exige la ley tributaria; con un contrato en curso, se suprimen al terminar.',
+    oposicion: 'Dejamos de usar sus datos para un fin determinado. Indique cuál.',
+    portabilidad: 'Le entregamos sus datos en un formato abierto para llevarlos a otro proveedor (también puede descargarlos arriba).',
+    bloqueo: 'Suspendemos temporalmente el uso de sus datos mientras se revisa una solicitud.'
+  };
+
+  async function datos(p) {
     const c = p.cliente, r = p.representante;
+    let priv = null;
+    try { priv = await api('/privacidad'); } catch { /* la sección de derechos se omite si falla */ }
+    const com = priv?.comunicaciones;
     $('v-datos').innerHTML = `
-      <div class="sh"><h2>Mis datos</h2><p>Para corregir algún dato, escríbanos a info@easyoffice.cl o contacte a su ejecutivo.</p></div>
+      <div class="sh"><h2>Mis datos</h2><p>Para corregir un dato, envíe una solicitud de rectificación más abajo o contacte a su ejecutivo.</p></div>
       <div class="g2e">
         <div class="panel"><h3>${esc(c.razon_social)}</h3>
           <div class="kv"><span class="k">RUT</span><span class="v mono">${esc(c.rut)}</span></div>
@@ -634,14 +648,72 @@
             <div class="kv"><span class="k">RUT</span><span class="v mono">${esc(r.rut)}</span></div>
             <div class="kv"><span class="k">Domicilio</span><span class="v">${esc(r.domicilio || '—')}</span></div>` : '<div class="empty">Sin representante registrado.</div>'}
         </div>
-      </div>`;
+      </div>
+      ${priv ? `
+      <h3 class="sub-t" id="derechos">Sus datos personales</h3>
+      <div class="g2e">
+        <div class="panel"><h3>Copia de sus datos</h3>
+          <div class="ph">Descargue todo lo que tenemos registrado sobre usted (datos, contratos, pagos, documentos y solicitudes) en un archivo JSON, un formato abierto que puede llevar a otro proveedor.</div>
+          <a class="btn btn-o" href="/api/cliente/privacidad/mis-datos" download>Descargar mis datos</a>
+        </div>
+        <div class="panel"><h3>Novedades y ofertas por correo</h3>
+          <div class="ph">${com?.acepta_comunicaciones
+            ? `Usted aceptó recibirlas el ${fecha(com.consentimiento_en)}. Puede dejar de recibirlas cuando quiera; los avisos de su servicio (vencimientos, documentos, pagos) le siguen llegando.`
+            : 'No le enviamos novedades ni ofertas. Los avisos de su servicio (vencimientos, documentos, pagos) le llegan igual.'}</div>
+          <button class="btn ${com?.acepta_comunicaciones ? 'btn-o' : 'btn-g'}" data-comunicaciones="${com?.acepta_comunicaciones ? 'no' : 'si'}">${com?.acepta_comunicaciones ? 'Dejar de recibirlas' : 'Quiero recibirlas'}</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Ejercer un derecho sobre sus datos</h3>
+        <div class="ph">Acceso, rectificación, supresión, oposición, portabilidad o bloqueo. Le respondemos por correo dentro de 30 días. Más información en la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</div>
+        <div class="f" style="margin-bottom:12px;"><label for="solTipo">Solicitud</label>
+          <select id="solTipo">${Object.entries(priv.tipos).map(([k, txt]) => `<option value="${k}">${esc(txt)}</option>`).join('')}</select>
+          <span class="hint" id="solAyuda">${esc(AYUDA_SOL.acceso)}</span></div>
+        <div class="f" style="margin-bottom:12px;"><label for="solDetalle">Detalle <span id="solOpc">(opcional)</span></label>
+          <textarea id="solDetalle" rows="3" maxlength="2000"></textarea></div>
+        <div class="aviso-error" id="solError" hidden></div>
+        <div class="aviso-ok" id="solOk" hidden></div>
+        <button class="btn btn-g" id="solEnviar">Enviar solicitud</button>
+        ${priv.solicitudes.length ? `<h3 style="margin-top:22px;">Mis solicitudes</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Solicitud</th><th>Plazo</th><th>Estado</th><th>Respuesta</th></tr></thead><tbody>
+          ${priv.solicitudes.map((s) => `<tr><td>${fecha(s.recibida)}</td><td>${esc(priv.tipos[s.tipo] || s.tipo)}${s.detalle ? `<div class="sb">${esc(s.detalle)}</div>` : ''}</td>
+            <td>${fecha(s.plazo)}</td><td>${badge(SOL, s.estado)}</td><td style="white-space:pre-line;">${esc(s.respuesta || '—')}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+      </div>` : ''}`;
+    if (!priv) return;
+    const tipo = $('solTipo');
+    tipo.addEventListener('change', () => {
+      $('solAyuda').textContent = AYUDA_SOL[tipo.value];
+      $('solOpc').textContent = ['rectificacion', 'oposicion'].includes(tipo.value) ? '(obligatorio)' : '(opcional)';
+    });
+    $('solEnviar').addEventListener('click', async (e) => {
+      if (tipo.value === 'supresion' && !confirm('¿Pedir la eliminación de sus datos? Si se aplica, perderá el acceso a Mi cuenta.')) return;
+      aviso('solError', ''); aviso('solOk', '');
+      e.target.disabled = true;
+      try {
+        const r = await api('/privacidad/solicitudes', { tipo: tipo.value, detalle: $('solDetalle').value.trim() });
+        await datos(p);
+        aviso('solOk', r.mensaje);
+        $('solOk').scrollIntoView({ block: 'center' });
+      } catch (err) {
+        aviso('solError', err.message);
+        e.target.disabled = false;
+      }
+    });
+    document.querySelector('[data-comunicaciones]').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try {
+        await api('/privacidad/comunicaciones', { acepta: e.target.dataset.comunicaciones === 'si' });
+        await datos(p);
+      } catch (err) { e.target.disabled = false; alert(err.message); }
+    });
   }
 
   let documentosPanel = [];
   async function recargarPanel() {
     const p = await api('/panel');
     documentosPanel = p.documentos;
-    resumen(p); await documentos(p); pagos(p); datos(p);
+    resumen(p); await documentos(p); pagos(p); await datos(p);
   }
 
   /* Actualización automática: al cambiar de pestaña, cada 60 s y al volver a la pestaña del navegador.

@@ -88,7 +88,7 @@ function renderPie(el) {
     el.outerHTML = `
       <footer class="simple">
         <span>Easy Office · panel del cliente (versión de desarrollo)</span>
-        <span>${SITIO.email} · ${SITIO.telefonoVisible} · ${SITIO.horario}</span>
+        <span>${SITIO.email} · ${SITIO.telefonoVisible} · ${SITIO.horario} · <a href="/privacidad">Política de privacidad</a></span>
       </footer>`;
     return;
   }
@@ -118,6 +118,7 @@ function renderPie(el) {
           <ul>
             ${li(SITIO.redes.map((r) => `<a href="${r.url}" target="_blank" rel="noopener">${r.nombre}</a>`))}
             <li><a href="/mi-cuenta">Mi cuenta</a></li>
+            <li><a href="/privacidad">Política de privacidad</a></li>
           </ul>
         </div>
       </div>

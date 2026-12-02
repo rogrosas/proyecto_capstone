@@ -7,6 +7,7 @@ const { requiereSesionCliente } = require('../middleware/sesionCliente');
 const portal = require('../controladores/portal.controlador');
 const entrega = require('../controladores/entrega.controlador');
 const correspondencia = require('../controladores/correspondencia.controlador');
+const privacidad = require('../controladores/privacidad.controlador');
 
 // Públicas
 router.post('/ingresar', a(portal.ingresar));             // empresa (RUT + correo) o persona (correo) + contraseña
@@ -36,5 +37,11 @@ router.post('/tickets/:id/mensajes', a(entrega.responderTicket));   // responder
 router.get('/correspondencia', a(correspondencia.delCliente));
 router.get('/correspondencia/:id/archivo', a(correspondencia.archivoCliente));
 router.post('/correspondencia/:id/leida', a(correspondencia.marcarLeida));
+
+// Datos personales (Ley 19.628 y Ley 21.719): solicitudes, consentimiento y copia de los datos
+router.get('/privacidad', a(privacidad.delCliente));
+router.post('/privacidad/solicitudes', a(privacidad.crearSolicitud));
+router.post('/privacidad/comunicaciones', a(privacidad.comunicaciones));
+router.get('/privacidad/mis-datos', a(privacidad.misDatos));
 
 module.exports = router;

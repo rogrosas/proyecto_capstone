@@ -13,6 +13,7 @@ const adm = require('../controladores/administracion.controlador');
 const entrega = require('../controladores/entrega.controlador');
 const firma = require('../controladores/firma.controlador');
 const correspondencia = require('../controladores/correspondencia.controlador');
+const privacidad = require('../controladores/privacidad.controlador');
 
 // Públicas
 router.post('/login', a(auth.login));
@@ -104,6 +105,11 @@ router.post('/correspondencia/:id/escaneo', express.raw({ type: () => true, limi
 router.post('/correspondencia/:id/notificar', a(correspondencia.notificar));
 router.patch('/correspondencia/:id', a(correspondencia.cambiarEstado));
 router.get('/correspondencia/:id/archivo', a(correspondencia.archivo));
+
+// Solicitudes de los titulares de datos personales (Ley 19.628 y Ley 21.719)
+router.get('/privacidad', a(privacidad.listar));
+router.patch('/privacidad/:id', a(privacidad.responder));
+router.post('/privacidad/:id/suprimir', a(privacidad.suprimir));
 
 // Pagos
 router.get('/ventas', a(crm.ventas));

@@ -50,7 +50,7 @@ async function obtener(usuario, filtros) {
       accion: await dashboardRepo.pendientesDelDia(db, PENDIENTES_POR_TIPO),
       ventas: await pagosRepo.resumenPorPasarela(db, DIAS_PAGOS),
       carga,
-      conteos: { clientes: conteos.clientes, vencidos: k.vencidos, enRevision: conteos.en_revision }
+      conteos: { clientes: conteos.clientes, vencidos: k.vencidos, enRevision: conteos.en_revision, solicitudes: conteos.solicitudes }
     };
   });
 }

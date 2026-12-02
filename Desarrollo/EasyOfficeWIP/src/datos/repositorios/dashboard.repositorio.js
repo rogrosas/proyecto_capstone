@@ -96,8 +96,9 @@ async function cargaPorEjecutivo(db) {
 async function conteosMenu(db) {
   const r = await db.query(`
     SELECT (SELECT count(*) FROM clientes)                                 AS clientes,
-           (SELECT count(*) FROM documentos d WHERE ${POR_REVISAR('d')}) AS en_revision`);
-  return numeros(r.rows[0], ['clientes', 'en_revision']);
+           (SELECT count(*) FROM documentos d WHERE ${POR_REVISAR('d')}) AS en_revision,
+           (SELECT count(*) FROM solicitudes_titular s WHERE s.estado IN ('recibida', 'en_proceso')) AS solicitudes`);
+  return numeros(r.rows[0], ['clientes', 'en_revision', 'solicitudes']);
 }
 
 /* ---------- Indicadores de un período (HU-33) ----------

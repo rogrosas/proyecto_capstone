@@ -1,0 +1,10 @@
+/* Política de privacidad: texto legal legible */
+.legal{max-width:760px;padding-top:40px;padding-bottom:56px;line-height:1.7;}
+.legal h1{font-family:'Lora',serif;font-size:34px;margin:0 0 6px;}
+.legal h2{font-family:'Lora',serif;font-size:21px;margin:32px 0 10px;}
+.legal p,.legal li{font-size:15.5px;color:var(--text);}
+.legal ul{padding-left:22px;margin:8px 0 14px;}
+.legal li{margin-bottom:6px;}
+.legal a{color:var(--green-dark);font-weight:600;}
+.legal-fecha{color:var(--muted);font-size:13.5px !important;margin-bottom:24px;}
+@media (max-width:640px){ .legal{padding-top:26px;} .legal h1{font-size:28px;} }

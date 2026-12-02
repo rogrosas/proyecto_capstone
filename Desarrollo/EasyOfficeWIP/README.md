@@ -255,6 +255,31 @@ API: `POST /api/cliente/ingresar`, `POST /api/cliente/clave` (pide el enlace), `
 `POST /api/cliente/registro`, `POST /api/cliente/registro/confirmar`,
 `POST /api/cliente/salir`, `GET /api/cliente/yo`, `GET /api/cliente/panel`.
 
+### Datos personales (Ley 19.628 y Ley 21.719)
+
+La Ley 21.719 rige desde el 15-10-2027 (Ley 21.855); mientras tanto rige la Ley 19.628. Lo que ya cumple el sistema:
+
+- **Mi cuenta → Mis datos:** el cliente descarga una **copia de sus datos** en JSON (acceso y portabilidad), acepta o
+  retira el **consentimiento** de novedades por correo (la base guarda la fecha: `clientes.consentimiento_en`) y envía
+  **solicitudes** de acceso, rectificación, supresión, oposición, portabilidad o bloqueo (`solicitudes_titular`, con
+  plazo de respuesta de 30 días que fija la base). No puede tener dos pendientes del mismo tipo.
+- **CRM → Datos personales:** el personal responde (permiso `responder_tickets`) y la respuesta le llega al titular por
+  correo y queda en Mi cuenta. Las de plazo vencido se marcan en rojo; el menú muestra cuántas hay pendientes.
+- **Supresión** (permiso `eliminar_registros`): con un contrato pendiente o activo no se aplica (sus datos se necesitan
+  para cumplirlo). Sin historial, se **elimina** el cliente con su acceso, su representante y sus direcciones (si nadie
+  más los usa); la solicitud queda como constancia sin vínculo al cliente. Con historial (contratos, documentos, pagos,
+  correspondencia o gestiones) se **bloquea**: se borran correo, celular, consentimiento y acceso a Mi cuenta, y se
+  conserva lo que exige la ley tributaria (Código Tributario, art. 17 y 200). Se cierran sus sesiones de Mi cuenta.
+- La auditoría (`registros_actividad`) es inmutable y conserva los cambios, también los de una supresión, como registro
+  de seguridad; la política de privacidad lo declara con su plazo.
+- **Política de privacidad:** `/privacidad`, enlazada desde el pie del sitio, el registro de Mi cuenta y la tienda.
+
+No requirió cambios en la base: la tabla `solicitudes_titular`, sus políticas de seguridad por fila y los permisos del
+portal ya estaban en `easyoffice_DB.sql`.
+
+API del portal: `GET /api/cliente/privacidad`, `POST /api/cliente/privacidad/solicitudes`,
+`POST /api/cliente/privacidad/comunicaciones`, `GET /api/cliente/privacidad/mis-datos`.
+
 ### Módulos del CRM y tablas que usan
 
 | Módulo | Qué permite | Tablas / vistas |
@@ -264,6 +289,7 @@ API: `POST /api/cliente/ingresar`, `POST /api/cliente/clave` (pide el enlace), `
 | Contratos | Alta (folio, vencimiento y alertas los pone la BD), servicios, edición, renovación, alertas, pagos, impresión | contratos, contrato_servicios, alertas, pagos, v_saldo_contrato, v_datos_contrato, v_datos_contrato_servicios |
 | Renovaciones | Etapas D-60 a D+30, avisos, saldo, renovar | contratos, alertas, v_saldo_contrato |
 | Documentos | Alta desde plantilla con partes y cláusulas; revisión, aprobación, firma con código de verificación | documentos, documento_partes, documento_clausulas, plantillas_documento, clausulas_documento |
+| Datos personales | Solicitudes de los titulares (acceso, rectificación, supresión, oposición, portabilidad, bloqueo): responder y aplicar la supresión | solicitudes_titular, clientes, cuentas_portal |
 | Ventas y pagos | Pagos y cuotas por pasarela; cambio de estado | pagos |
 | Auditoría (permiso `ver_auditoria`) | Bitácora de cambios, ingresos y salidas | registros_actividad |
 | Tienda (`administrar_catalogos`) | Servicios y planes del sitio (precios, orden, ocultar), documentos Word de cada plan | tienda_familias, tienda_planes, plantilla_planes, plantillas_documento, archivos |
@@ -289,6 +315,7 @@ que ya no existe en el SQL, el comando falla en vez de dibujar un diagrama desac
 | Contratos | `GET/POST /contratos`, `GET/PATCH /contratos/:id`, `POST /contratos/:id/servicios`, `DELETE /contratos/:id/servicios/:csId`, `POST /contratos/:id/renovar`, `GET /contratos/:id/impresion`, `POST /contratos/:id/notificar-alertas`, `POST /alertas/:id/notificar`, `GET /renovaciones` |
 | Documentos | `GET/POST /documentos`, `GET /documentos/:id`, `POST /documentos/:id/aprobar`, `POST /documentos/:id/estado` |
 | Pagos | `GET /ventas`, `POST /pagos`, `PATCH /pagos/:id` |
+| Datos personales | `GET /privacidad`, `PATCH /privacidad/:id`, `POST /privacidad/:id/suprimir` |
 | Auditoría | `GET /auditoria` |
 | Administración | `GET/POST /admin/usuarios`, `PATCH /admin/usuarios/:id`, `GET/POST /admin/roles`, `PUT/DELETE /admin/roles/:id`, `GET /admin/catalogos`, `GET/POST /admin/catalogos/:nombre`, `PUT/DELETE /admin/catalogos/:nombre/:clave` |
 
@@ -308,6 +335,7 @@ por sección desde `modulos/`; `modal.js` genera los formularios; `api.js` llama
 | `/contratar` (`?plan=<id>` preselecciona) — guarda la compra | `public/contratar.html` | `ecommerce_easyoffice.html` |
 | `/mi-cuenta` | `public/mi-cuenta.html` | `panel_cliente_easyoffice.html` |
 | `/crm` | `public/crm.html` | `crm_easyoffice.html` |
+| `/privacidad` | `public/privacidad.html` | nueva (política de privacidad) |
 | `/api/catalogo` | `server.js` | catálogo en JSON |
 
 El **cobro** de la tienda y el formulario de contacto del inicio son **de demostración**: la compra se guarda, pero el pago queda pendiente hasta que el personal lo confirme.

@@ -19,6 +19,10 @@ function eliminar(token) { personal.delete(token); }
 function guardarCliente(token, cliente, expira) { clientes.set(token, { cliente, expira }); }
 function obtenerCliente(token) { return clientes.get(token) || null; }
 function eliminarCliente(token) { clientes.delete(token); }
+// Cierra todas las sesiones del portal de un cliente (por ejemplo, al suprimir sus datos)
+function eliminarDeCliente(clienteId) {
+  for (const [k, v] of clientes) if (v.cliente.id === clienteId) clientes.delete(k);
+}
 
 // Marca un enlace como usado; devuelve false si ya se había usado
 function consumirEnlace(id, vence) {
@@ -42,5 +46,5 @@ function tomarRegistro(token) {
 }
 
 module.exports = {
-  guardar, obtener, eliminar, guardarCliente, obtenerCliente, eliminarCliente, consumirEnlace, guardarRegistro, tomarRegistro
+  guardar, obtener, eliminar, guardarCliente, obtenerCliente, eliminarCliente, eliminarDeCliente, consumirEnlace, guardarRegistro, tomarRegistro
 };

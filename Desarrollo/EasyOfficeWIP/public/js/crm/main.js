@@ -19,9 +19,10 @@ import auditoria from './modulos/auditoria.js';
 import administracion from './modulos/administracion.js';
 import tienda from './modulos/tienda.js';
 import correspondencia from './modulos/correspondencia.js';
+import privacidad from './modulos/privacidad.js';
 import { abrirSeguridad } from './modulos/seguridad.js';
 
-const MODULOS = [dashboard, clientes, contratos, renovaciones, documentos, tickets, ventas, correspondencia, tienda, auditoria, administracion];
+const MODULOS = [dashboard, clientes, contratos, renovaciones, documentos, tickets, privacidad, ventas, correspondencia, tienda, auditoria, administracion];
 let actual = 'dashboard';
 
 // Un módulo con permisos se muestra si el rol tiene al menos uno de ellos
